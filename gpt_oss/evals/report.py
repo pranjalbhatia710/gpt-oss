@@ -167,17 +167,19 @@ _report_template = """<!DOCTYPE html>
         </style>
     </head>
     <body>
-    {% if metrics %}
+    {% if score is not none or metrics %}
     <h1>Metrics</h1>
     <table>
     <tr>
         <th>Metric</th>
         <th>Value</th>
     </tr>
+    {% if score is not none %}
     <tr>
         <td><b>Score</b></td>
         <td>{{ score | float | round(3) }}</td>
     </tr>
+    {% endif %}
     {% for name, value in metrics.items() %}
     <tr>
         <td>{{ name }}</td>
@@ -202,6 +204,6 @@ def make_report(eval_result: EvalResult) -> str:
     """
     return jinja_env.from_string(_report_template).render(
         score=eval_result.score,
-        metrics=eval_result.metrics,
+        metrics=eval_result.metrics or {},
         htmls=eval_result.htmls,
     )
